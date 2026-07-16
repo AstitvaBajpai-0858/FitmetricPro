@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FitMetrics Pro — Premium Body Composition Assessment</title>
+  <meta name="description" content="FitMetrics Pro — a premium gym-grade BMI and body composition assessment system." />
+
+  <!-- Fonts: Manrope for display, Inter for body, IBM Plex Mono for data -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+  <!-- PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="dark">
+
+  <!-- Ambient background glow layers -->
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-blue"></span>
+    <span class="orb orb-green"></span>
+    <span class="orb orb-purple"></span>
+    <div class="grain"></div>
+  </div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 13C3 7.477 7.477 3 13 3s10 4.477 10 10-4.477 10-10 10S3 18.523 3 13Z" stroke="url(#g1)" stroke-width="2"/>
+            <path d="M8 13.5l2.5 2.5L18 9" stroke="url(#g1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="g1" x1="3" y1="3" x2="23" y2="23" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0A84FF"/>
+                <stop offset="0.5" stop-color="#30D158"/>
+                <stop offset="1" stop-color="#BF5AF2"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div class="brand__text">
+          <span class="brand__name">FitMetrics <em>Pro</em></span>
+          <span class="brand__tag">Body Intelligence System</span>
+        </div>
+      </div>
+
+      <div class="topbar__meta">
+        <div class="datetime" id="datetimeDisplay" aria-live="off">
+          <span class="datetime__date" id="dateText">—</span>
+          <span class="datetime__time" id="timeText">—</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme" aria-pressed="false">
+          <svg class="icon icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero container">
+      <div class="hero__copy reveal">
+        <p class="eyebrow">Member assessment console</p>
+        <h1 id="greeting">Good evening, Athlete.</h1>
+        <p class="hero__sub">Run a precision body composition check, generate evidence-based recommendations, and track every member's progress — all on-device, all in real time.</p>
+      </div>
+      <figure class="quote-card glass reveal" id="quoteCard">
+        <svg class="quote-mark" width="28" height="22" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M11.5 0C5.15 2.4 0 8.4 0 14.5 0 18.6 3.05 22 7.15 22c3.6 0 6.4-2.85 6.4-6.4 0-3.3-2.4-6-5.7-6-.5 0-.95.05-1.4.15C7.15 6.1 9.5 3.3 13.5 1.65L11.5 0Zm14.6 0c-6.35 2.4-11.5 8.4-11.5 14.5 0 4.1 3.05 7.5 7.15 7.5 3.6 0 6.4-2.85 6.4-6.4 0-3.3-2.4-6-5.7-6-.5 0-.95.05-1.4.15.7-3.65 3.05-6.45 7.05-8.1L26.1 0Z" fill="url(#qg)"/>
+          <defs><linearGradient id="qg" x1="0" y1="0" x2="28" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#0A84FF"/><stop offset="1" stop-color="#BF5AF2"/></linearGradient></defs>
+        </svg>
+        <blockquote id="quoteText">Loading today's insight…</blockquote>
+        <figcaption>Quote of the day</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ CALCULATOR ============ -->
+    <section class="section container" id="calculator-section">
+      <div class="section__head reveal">
+        <p class="eyebrow">01 — Assessment</p>
+        <h2>Run a body composition check</h2>
+      </div>
+
+      <div class="calc-grid">
+        <!-- Form Card -->
+        <form class="card glass calc-form reveal" id="bmiForm" novalidate>
+          <div class="field">
+            <label for="fullName">Full name</label>
+            <input type="text" id="fullName" name="fullName" placeholder="e.g. Asha Patel" autocomplete="name" required />
+            <span class="field__error" id="err-fullName" role="alert"></span>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="age">Age</label>
+              <input type="number" id="age" name="age" placeholder="29" min="2" max="120" inputmode="numeric" required />
+              <span class="field__error" id="err-age" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="" disabled selected>Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+              <span class="field__error" id="err-gender" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="height">Height <span class="unit">(cm)</span></label>
+              <input type="number" id="height" name="height" placeholder="172" min="50" max="260" step="0.1" inputmode="decimal" required />
+              <span class="field__error" id="err-height" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="weight">Weight <span class="unit">(kg)</span></label>
+              <input type="number" id="weight" name="weight" placeholder="68" min="10" max="400" step="0.1" inputmode="decimal" required />
+              <span class="field__error" id="err-weight" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="live-preview" id="livePreview" aria-live="polite">
+            <span class="live-preview__label">Live preview</span>
+            <span class="live-preview__value" id="livePreviewValue">—</span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary" id="calcBtn">
+              <span>Calculate &amp; Save</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </button>
+            <button type="reset" class="btn btn--ghost" id="resetBtn">Reset</button>
+          </div>
+        </form>
+
+        <!-- Gauge Card -->
+        <div class="card glass gauge-card reveal">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 240 150" aria-hidden="true">
+              <defs>
+                <linearGradient id="gaugeGradient" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#0A84FF"/>
+                  <stop offset="35%" stop-color="#30D158"/>
+                  <stop offset="65%" stop-color="#FFD60A"/>
+                  <stop offset="100%" stop-color="#FF453A"/>
+                </linearGradient>
+                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                  <feMerge>
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <path class="gauge__track" d="M20 130 A100 100 0 0 1 220 130" />
+              <path class="gauge__progress" id="gaugeProgress" d="M20 130 A100 100 0 0 1 220 130" />
+              <line class="gauge__needle" id="gaugeNeedle" x1="120" y1="130" x2="120" y2="42" />
+              <circle class="gauge__hub" cx="120" cy="130" r="6" />
+            </svg>
+            <div class="gauge__readout">
+              <span class="gauge__bmi" id="gaugeBmi">--.-</span>
+              <span class="gauge__label">BMI</span>
+              <span class="gauge__category" id="gaugeCategory">Awaiting data</span>
+            </div>
+          </div>
+          <ul class="gauge-legend">
+            <li><span class="dot dot--blue"></span>Underweight &lt;18.5</li>
+            <li><span class="dot dot--green"></span>Healthy 18.5–24.9</li>
+            <li><span class="dot dot--amber"></span>Overweight 25–29.9</li>
+            <li><span class="dot dot--red"></span>Obese ≥30</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="section container" id="dashboard-section">
+      <div class="section__head reveal">
+        <p class="eyebrow">02 — Overview</p>
+        <h2>Body status dashboard</h2>
+      </div>
+      <div class="dashboard-grid reveal">
+        <div class="card glass stat-card" data-stat="bmi">
+          <span class="stat-card__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </span>
+          <span class="stat-card__label">BMI Score</span>
+          <span class="stat-card__value" id="statBmi">0.0</span>
+          <span class="stat-card__sub" id="statBmiSub">Run an assessment to begin</span>
+        </div>
+        <div class="card glass stat-card" data-stat="status">
+          <span class="stat-card__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+          </span>
+          <span class="stat-card__label">Health Status</span>
+          <span class="stat-card__value" id="statStatus">—</span>
+          <span class="stat-card__sub" id="statStatusSub">No data yet</span>
+        </div>
+        <div class="card glass stat-card" data-stat="classification">
+          <span class="stat-card__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+          </span>
+          <span class="stat-card__label">Body Classification</span>
+          <span class="stat-card__value" id="statClass">—</span>
+          <span class="stat-card__sub" id="statClassSub">Based on WHO BMI bands</span>
+        </div>
+        <div class="card glass stat-card" data-stat="score">
+          <span class="stat-card__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.2L12 16.8 6.5 19.5l1-6.2L3 8.9 9 8z"/></svg>
+          </span>
+          <span class="stat-card__label">Overall Fitness Score</span>
+          <span class="stat-card__value" id="statScore">0</span>
+          <span class="stat-card__sub" id="statScoreSub">Out of 100</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RECOMMENDATIONS ============ -->
+    <section class="section container" id="recommendations-section">
+      <div class="section__head reveal">
+        <p class="eyebrow">03 — Guidance</p>
+        <h2>Fitness recommendation engine</h2>
+      </div>
+      <div class="recs-grid reveal" id="recsGrid">
+        <div class="card glass recs-placeholder">
+          <p>Your personalized training, nutrition and lifestyle plan will appear here once an assessment is run.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DAILY TARGETS ============ -->
+    <section class="section container" id="targets-section">
+      <div class="section__head reveal">
+        <p class="eyebrow">04 — Daily targets</p>
+        <h2>Today's intake &amp; activity targets</h2>
+      </div>
+      <div class="targets-grid reveal">
+        <div class="card glass target-card">
+          <span class="target-card__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5s6.5 7.1 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.6 12 2.5 12 2.5Z"/></svg>
+          </span>
+          <span class="target-card__value" id="targetWater">—</span>
+          <span class="target-card__label">Water Intake</span>
+        </div>
+        <div class="card glass target-card">
+          <span class="target-card__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <span class="target-card__value" id="targetProtein">—</span>
+          <span class="target-card__label">Protein Intake</span>
+        </div>
+        <div class="card glass target-card">
+          <span class="target-card__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 6 6 9.5 6 13a6 6 0 0 0 12 0c0-3.5-2-7-6-11Z"/></svg>
+          </span>
+          <span class="target-card__value" id="targetCalories">—</span>
+          <span class="target-card__label">Maintenance Calories</span>
+        </div>
+        <div class="card glass target-card">
+          <span class="target-card__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+          </span>
+          <span class="target-card__value" id="targetActivity">—</span>
+          <span class="target-card__label">Recommended Activity</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROGRESS CHARTS ============ -->
+    <section class="section container" id="charts-section">
+      <div class="section__head reveal">
+        <p class="eyebrow">05 — Progress</p>
+        <h2>Visualized member progress</h2>
+      </div>
+      <div class="charts-grid reveal">
+        <div class="card glass chart-card chart-card--wide">
+          <h3>BMI trend</h3>
+          <canvas id="bmiTrendChart" height="220"></canvas>
+        </div>
+        <div class="card glass chart-card chart-card--wide">
+          <h3>Weight trend</h3>
+          <canvas id="weightTrendChart" height="220"></canvas>
+        </div>
+        <div class="card glass chart-card">
+          <h3>Category distribution</h3>
+          <canvas id="categoryChart" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MEMBER TRACKING ============ -->
+    <section class="section container" id="members-section">
+      <div class="section__head reveal section__head--row">
+        <div>
+          <p class="eyebrow">06 — Records</p>
+          <h2>Member tracking system</h2>
+        </div>
+        <div class="members-tools">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-3.5-3.5"/></svg>
+            <input type="search" id="memberSearch" placeholder="Search members…" aria-label="Search members" />
+          </div>
+          <button class="btn btn--ghost btn--sm" id="exportCsvBtn" type="button">Export CSV</button>
+          <button class="btn btn--ghost btn--sm btn--danger" id="clearAllBtn" type="button">Clear all</button>
+        </div>
+      </div>
+
+      <div class="card glass table-card reveal">
+        <div class="table-scroll">
+          <table id="membersTable">
+            <thead>
+              <tr>
+                <th data-sort="name" tabindex="0" role="button">Name <span class="sort-arrow"></span></th>
+                <th data-sort="age" tabindex="0" role="button">Age <span class="sort-arrow"></span></th>
+                <th data-sort="gender" tabindex="0" role="button">Gender <span class="sort-arrow"></span></th>
+                <th data-sort="height" tabindex="0" role="button">Height <span class="sort-arrow"></span></th>
+                <th data-sort="weight" tabindex="0" role="button">Weight <span class="sort-arrow"></span></th>
+                <th data-sort="bmi" tabindex="0" role="button">BMI <span class="sort-arrow"></span></th>
+                <th data-sort="category" tabindex="0" role="button">Category <span class="sort-arrow"></span></th>
+                <th data-sort="date" tabindex="0" role="button">Date <span class="sort-arrow"></span></th>
+                <th aria-label="Actions"></th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody">
+              <tr class="empty-row">
+                <td colspan="9">No members recorded yet. Run an assessment above to add the first record.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REPORT ACTIONS ============ -->
+    <section class="section container" id="report-section">
+      <div class="card glass report-actions reveal">
+        <div class="report-actions__copy">
+          <h2>Generate assessment report</h2>
+          <p>Produce a printable, branded report for the current member — perfect for handing over after a consultation.</p>
+        </div>
+        <div class="report-actions__buttons">
+          <button class="btn btn--secondary" id="printReportBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+            Print report
+          </button>
+          <button class="btn btn--primary" id="downloadPdfBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Download PDF
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>FitMetrics Pro · On-device assessment · Nothing leaves your browser</span>
+      <span id="footerYear"></span>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============ PRINTABLE REPORT (off-screen, used for print & PDF) ============ -->
+  <div class="report-sheet" id="reportSheet" aria-hidden="true">
+    <div class="report-sheet__header">
+      <div class="report-sheet__brand">
+        <span class="report-sheet__mark"></span>
+        <div>
+          <strong>FitMetrics Pro</strong>
+          <small>Body Composition Assessment Report</small>
+        </div>
+      </div>
+      <div class="report-sheet__date" id="reportDate">—</div>
+    </div>
+
+    <div class="report-sheet__section">
+      <h3>Member details</h3>
+      <div class="report-grid">
+        <div><span>Name</span><strong id="rName">—</strong></div>
+        <div><span>Age</span><strong id="rAge">—</strong></div>
+        <div><span>Gender</span><strong id="rGender">—</strong></div>
+        <div><span>Height</span><strong id="rHeight">—</strong></div>
+        <div><span>Weight</span><strong id="rWeight">—</strong></div>
+      </div>
+    </div>
+
+    <div class="report-sheet__section">
+      <h3>BMI result</h3>
+      <div class="report-grid report-grid--highlight">
+        <div><span>BMI Score</span><strong id="rBmi">—</strong></div>
+        <div><span>Category</span><strong id="rCategory">—</strong></div>
+        <div><span>Fitness Score</span><strong id="rScore">—</strong></div>
+      </div>
+    </div>
+
+    <div class="report-sheet__section">
+      <h3>Recommendations</h3>
+      <ul id="rRecommendations" class="report-list"></ul>
+    </div>
+
+    <div class="report-sheet__section">
+      <h3>Daily targets</h3>
+      <div class="report-grid">
+        <div><span>Water</span><strong id="rWater">—</strong></div>
+        <div><span>Protein</span><strong id="rProtein">—</strong></div>
+        <div><span>Calories</span><strong id="rCalories">—</strong></div>
+        <div><span>Activity level</span><strong id="rActivity">—</strong></div>
+      </div>
+    </div>
+
+    <div class="report-sheet__footer">
+      Generated by FitMetrics Pro · This assessment is informational and does not replace advice from a qualified medical professional.
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
